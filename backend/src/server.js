@@ -5,6 +5,11 @@ import { connectDatabase }
 
 const PORT = process.env.PORT || 3000;
 
+if (!process.env.JWT_SECRET) { // secret yoksa dur
+  console.error("JWT_SECRET tanımlı değil");
+  process.exit(1);
+}
+
 try {
   await connectDatabase();
   app.listen(PORT, () =>
