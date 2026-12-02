@@ -238,7 +238,9 @@ Token'ları imzalayan `JWT_SECRET` ve token süresi `JWT_EXPIRES_IN` yalnızca `
 - `backend/src/seed.js`: Etkinliklerle birlikte kullanıcıları da siler, hash'lenmiş parolalı bir seed kullanıcısı oluşturur ve örnek etkinliklerin `owner`'ı bu kullanıcı olur.
 - `backend/package.json`: `bcryptjs` ve `jsonwebtoken` paketleri eklendi.
 - `backend/.env.example`: `JWT_SECRET` ve `JWT_EXPIRES_IN` satırları eklendi (yer tutucu değer).
-- `backend/requests/kampus-api.json`: Kayıt, giriş ve `/auth/me` istekleri eklendi; giriş yanıtındaki token `token` değişkenine kaydedilir ve yazma istekleri bu değişkeni Bearer Token olarak kullanır.
+- `backend/src/controllers/auth-controller.js`: Girişte e-posta ya da parola eksikse sunucu hatası yerine aynı mesajla 401 döner.
+- `backend/requests/kampus-api.json`: Kayıt, giriş ve `/auth/me` istekleri eklendi; giriş yanıtındaki token `token` değişkenine kaydedilir ve yazma istekleri bu değişkeni Bearer Token olarak kullanır. Kayıtta 409 ve 400, girişte iki durumda aynı 401 mesajı, `/auth/me`'de token'sız, bozuk ve `Bearer`'sız 401, token'sız `POST` 401, `owner`'ın token'dan gelmesi ve ikinci kullanıcının (B) A'nın etkinliğinde 403 alması da test edilir (38 istek, 90 test).
+- `backend/requests/run-results.json`: Collection'ın Newman ile çalıştırılan sonucu (38 istek, 90 test, 0 hata). Yeniden üretmek için seed'den sonra sunucu açıkken: `npx newman run requests/kampus-api.json --reporters cli,json --reporter-json-export requests/run-results.json`
 
 ## Yayına Alma
 
