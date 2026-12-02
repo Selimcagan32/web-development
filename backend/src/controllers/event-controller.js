@@ -7,7 +7,12 @@ function notFound(res) {
     .json({ error: { message: "Event not found" } });
 }
 
-const KORUNAN_ALANLAR = ["_id", "createdAt", "updatedAt", "__v"];
+function forbidden(res) {
+  return res.status(403)
+    .json({ error: { message: "You are not the owner of this event" } });
+}
+
+const KORUNAN_ALANLAR = ["_id", "createdAt", "updatedAt", "__v", "owner"];
 
 // GET /events (?search= ve ?category= isteğe bağlı)
 export async function getEvents(req, res, next) {
@@ -54,7 +59,8 @@ export async function getEventById(req, res, next) {
 // POST /events
 export async function createEvent(req, res, next) {
   try {
-    const event = await Event.create(req.body ?? {});
+    // önce body, sonra owner: body'deki owner yok sayılır
+    const event = await Event.create({ ...req.body, owner: req.user.id });
     res.status(201).json(event);
   } catch (err) {
     if (err.name === "ValidationError") {
@@ -69,6 +75,9 @@ export async function createEvent(req, res, next) {
 export async function updateEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
+    const mevcut = await Event.findById(req.params.id); // önce bul
+    if (!mevcut) return notFound(res);
+    if (String(mevcut.owner) !== String(req.user.id)) return forbidden(res);
     const body = req.body ?? {};
     if (Object.keys(body).length === 0) {
       return res.status(400).json({ error: { message: "Body is empty" } });
@@ -97,8 +106,10 @@ export async function updateEvent(req, res, next) {
 export async function deleteEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-    const event = await Event.findByIdAndDelete(req.params.id);
+    const event = await Event.findById(req.params.id); // önce bul
     if (!event) return notFound(res); // ikinci silme de buraya
+    if (String(event.owner) !== String(req.user.id)) return forbidden(res);
+    await event.deleteOne();
     res.status(204).end();
   } catch (err) {
     next(err);

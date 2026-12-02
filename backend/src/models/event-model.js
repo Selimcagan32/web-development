@@ -14,6 +14,8 @@ const eventSchema = new mongoose.Schema({
   location: { type: String, trim: true, default: "" },
   description: { type: String, trim: true,
     maxlength: 500, default: "" },
+  owner: { type: mongoose.Schema.Types.ObjectId,
+    ref: "User", required: true },
 }, { timestamps: true,
   toJSON: { getters: true }, id: false });
 
