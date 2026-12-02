@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Kampüs API · Sprint 9",
+    "name": "Kampüs API · Sprint 10",
     "description": "Önce npm run seed ve npm run dev, sonra Run collection.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -130,7 +130,110 @@
       ]
     },
     {
-      "name": "05 Etkinlik oluştur (201)",
+      "name": "05 Kayıt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ayşe\",\n  \"email\": \"ayse@ornek.com\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 Giriş",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ayse@ornek.com\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Ben kimim",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 Etkinlik oluştur (201)",
       "request": {
         "method": "POST",
         "header": [
@@ -156,6 +259,16 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
         }
       },
       "response": [],
@@ -176,7 +289,7 @@
       ]
     },
     {
-      "name": "06 Eksik veri (400)",
+      "name": "09 Eksik veri (400)",
       "request": {
         "method": "POST",
         "header": [
@@ -202,6 +315,16 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
         }
       },
       "response": [],
@@ -219,7 +342,7 @@
       ]
     },
     {
-      "name": "07 Yanlış tarih biçimi (400)",
+      "name": "10 Yanlış tarih biçimi (400)",
       "request": {
         "method": "POST",
         "header": [
@@ -245,6 +368,16 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
         }
       },
       "response": [],
@@ -262,7 +395,7 @@
       ]
     },
     {
-      "name": "08 Güncelle (200)",
+      "name": "11 Güncelle (200)",
       "request": {
         "method": "PATCH",
         "header": [
@@ -289,6 +422,16 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
         }
       },
       "response": [],
@@ -307,7 +450,7 @@
       ]
     },
     {
-      "name": "09 Tarih güncelle (200)",
+      "name": "12 Tarih güncelle (200)",
       "request": {
         "method": "PATCH",
         "header": [
@@ -334,6 +477,16 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
         }
       },
       "response": [],
@@ -351,7 +504,7 @@
       ]
     },
     {
-      "name": "10 Boş body (400)",
+      "name": "13 Boş body (400)",
       "request": {
         "method": "PATCH",
         "header": [
@@ -378,6 +531,16 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
         }
       },
       "response": [],
@@ -395,7 +558,7 @@
       ]
     },
     {
-      "name": "11 Geçersiz kategori (400)",
+      "name": "14 Geçersiz kategori (400)",
       "request": {
         "method": "PATCH",
         "header": [
@@ -422,6 +585,16 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
         }
       },
       "response": [],
@@ -439,7 +612,7 @@
       ]
     },
     {
-      "name": "12 _id değiştirme (400)",
+      "name": "15 _id değiştirme (400)",
       "request": {
         "method": "PATCH",
         "header": [
@@ -466,6 +639,16 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
         }
       },
       "response": [],
@@ -483,7 +666,7 @@
       ]
     },
     {
-      "name": "13 Olmayan id güncelle (404)",
+      "name": "16 Olmayan id güncelle (404)",
       "request": {
         "method": "PATCH",
         "header": [
@@ -510,6 +693,16 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
         }
       },
       "response": [],
@@ -527,7 +720,7 @@
       ]
     },
     {
-      "name": "14 Arama",
+      "name": "17 Arama",
       "request": {
         "method": "GET",
         "header": [],
@@ -563,7 +756,7 @@
       ]
     },
     {
-      "name": "15 Arama + kategori",
+      "name": "18 Arama + kategori",
       "request": {
         "method": "GET",
         "header": [],
@@ -603,7 +796,7 @@
       ]
     },
     {
-      "name": "16 Yaklaşan etkinlikler",
+      "name": "19 Yaklaşan etkinlikler",
       "request": {
         "method": "GET",
         "header": [],
@@ -638,7 +831,7 @@
       ]
     },
     {
-      "name": "17 Sil (204)",
+      "name": "20 Sil (204)",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -650,6 +843,16 @@
           "path": [
             "events",
             "{{newId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
           ]
         }
       },
@@ -668,7 +871,7 @@
       ]
     },
     {
-      "name": "18 Tekrar sil (404)",
+      "name": "21 Tekrar sil (404)",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -680,6 +883,16 @@
           "path": [
             "events",
             "{{newId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
           ]
         }
       },
@@ -713,6 +926,10 @@
     },
     {
       "key": "toplam",
+      "value": ""
+    },
+    {
+      "key": "token",
       "value": ""
     }
   ]
