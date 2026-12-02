@@ -36,6 +36,9 @@ export async function register(req, res, next) {
 export async function login(req, res, next) {
   try {
     const { email, password } = req.body ?? {};
+    if (typeof email !== "string" || typeof password !== "string") {
+      return invalidLogin(res); // eksik alan da aynı mesaj
+    }
     const user = await User.findOne({ email });
     if (!user) return invalidLogin(res);
     const ok = await bcrypt.compare(password, user.passwordHash);
