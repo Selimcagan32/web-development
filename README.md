@@ -198,6 +198,48 @@ Yerelde çalıştırmak için:
 - `backend/requests/run-results.json`: Collection Runner sonucu (18 istek, 45 test).
 - `backend/README.md`: REST sözleşmesi tablosu güncellendi.
 
+## Sprint 10 – Kayıt, Giriş ve JWT
+
+Onuncu sprintte API'ye kullanıcı kaydı, giriş ve JWT ile kimlik doğrulama eklendi. Kullanıcı `POST /auth/register` ile kaydolur; parola veritabanına `bcryptjs` ile hash'lenerek yazılır ve hiçbir yanıtta `passwordHash` yer almaz. `POST /auth/login` doğru e-posta ve parolaya bir token verir; yanlış parola ile kayıtlı olmayan e-posta aynı mesajla 401 döner. Token sonraki isteklerde `Authorization: Bearer <token>` başlığıyla gönderilir ve `GET /auth/me` token sahibini döndürür. Etkinlik ekleme, güncelleme ve silme artık token ister; token yoksa ya da geçersizse 401 döner. Her etkinliğin bir `owner`'ı vardır ve bu değer body'den değil token'dan alınır. Başkasının etkinliğini güncellemeye ya da silmeye çalışan kullanıcı 403 alır. `GET` istekleri Sprint 9'daki gibi token istemeden çalışır. `frontend/` bu sprintte değişmedi.
+
+Token'ları imzalayan `JWT_SECRET` ve token süresi `JWT_EXPIRES_IN` yalnızca `backend/.env` dosyasından okunur; `JWT_SECRET` yoksa sunucu başlamaz. Yerelde çalıştırmak için:
+
+    cd backend
+    npm install
+    npm run seed
+    npm run dev
+
+### Endpoint listesi
+
+| Method | Adres | Token | Sonuç |
+| --- | --- | --- | --- |
+| GET | `/health` | — | 200 · sunucu durumu ve öğrenci numarası |
+| POST | `/auth/register` | — | 201 · yeni kullanıcı; eksik alan ya da 6 karakterden kısa parolada 400, kayıtlı e-postada 409 |
+| POST | `/auth/login` | — | 200 · `{ token, user }`; yanlış e-posta ya da parolada 401 |
+| GET | `/auth/me` | ✓ | 200 · token sahibi kullanıcı; token yok, bozuk ya da süresi dolmuşsa 401 |
+| GET | `/events` | — | 200 · etkinlik listesi (`?search=` ve `?category=` ile aranıp filtrelenebilir) |
+| GET | `/events/upcoming` | — | 200 · bugün ve sonrasındaki etkinlikler, tarihe göre sıralı |
+| GET | `/events/:id` | — | 200 · `_id` ile tek etkinlik; kayıt yoksa ya da id geçersizse 404 |
+| POST | `/events` | ✓ | 201 · yeni etkinlik, `owner` token sahibi; token yoksa 401, geçersiz veride 400 |
+| PATCH | `/events/:id` | ✓ | 200 · güncel kayıt; token yoksa 401, kayıt yoksa 404, sahibi değilse 403, geçersiz veride 400 |
+| DELETE | `/events/:id` | ✓ | 204 · gövde yok; token yoksa 401, kayıt yoksa 404, sahibi değilse 403 |
+
+### Dosyalar
+
+- `backend/src/models/user-model.js`: Kullanıcı schema'sı (`name`, benzersiz ve küçük harfe çevrilen `email`, `passwordHash`, `timestamps`); `passwordHash` ve `__v` yanıtlarda gizlenir.
+- `backend/src/controllers/auth-controller.js`: `register`, `login` ve `me` fonksiyonları.
+- `backend/src/middleware/auth.js`: `Authorization` başlığındaki token'ı doğrulayıp `req.user`'a kullanıcının id'sini yazan `auth` middleware'i.
+- `backend/src/routes/auth-routes.js`: `/register`, `/login` ve `/me` route'ları.
+- `backend/src/app.js`: Auth route'ları `/auth` önekiyle bağlandı.
+- `backend/src/server.js`: `JWT_SECRET` tanımlı değilse sunucu başlamaz.
+- `backend/src/models/event-model.js`: Kullanıcıya bağlı, zorunlu `owner` alanı eklendi.
+- `backend/src/routes/event-routes.js`: `POST`, `PATCH` ve `DELETE` route'larının önüne `auth` middleware'i eklendi.
+- `backend/src/controllers/event-controller.js`: `createEvent` `owner`'ı token'dan alır; `updateEvent` ve `deleteEvent` önce etkinliği bulur, sonra sahibini kontrol eder; `owner` değiştirilemeyen alanlara eklendi.
+- `backend/src/seed.js`: Etkinliklerle birlikte kullanıcıları da siler, hash'lenmiş parolalı bir seed kullanıcısı oluşturur ve örnek etkinliklerin `owner`'ı bu kullanıcı olur.
+- `backend/package.json`: `bcryptjs` ve `jsonwebtoken` paketleri eklendi.
+- `backend/.env.example`: `JWT_SECRET` ve `JWT_EXPIRES_IN` satırları eklendi (yer tutucu değer).
+- `backend/requests/kampus-api.json`: Kayıt, giriş ve `/auth/me` istekleri eklendi; giriş yanıtındaki token `token` değişkenine kaydedilir ve yazma istekleri bu değişkeni Bearer Token olarak kullanır.
+
 ## Yayına Alma
 
 Proje Vercel kullanılarak yayınlanmaktadır. Sprint 1–3'te framework olarak `Other` seçildi, build komutu kullanılmadı ve Root Directory olarak ilgili sprint klasörü belirtildi. Sprint 4'ten itibaren Root Directory `frontend`, framework ise `Vite` olarak ayarlanır; Vercel projeyi `npm run build` ile derleyip `dist` klasörünü yayınlar. Sprint 6'dan itibaren proje `selimmemiscagan-frontend` adıyla yayınlanır. Sprint 7'de eklenen `backend/` yayına alınmadı; yalnızca yerelde çalışır.
